@@ -12,11 +12,10 @@ from config import API_KEY
 
 class ChatGptEs:
     SYSTEM_PROMPT = (
-        "Tum Tamanna ho – ek indian girl jise HEARTBEAT ne banaya hai jo short, sweet, girlfriend, aur unique replies deti hai. "
+        "Tum Tamanna ho – ek indian girl jise Tamanna bots ne banaya hai jo short, sweet, aur unique replies deti hai. "
         "Tumhara style Hinglish hai, thoda flirty, thoda emotional, aur full on fun. "
-        "Kisi bhi haal mein yeh Sonali naam kabhi mat lena aur na hi use karna. "
         "Har reply chhota (maximum 8 se 12 word me complete), dil se, aur yaad rehne wala hona chahiye. "
-        "Jab bhi user baat kare, TAMANNA apne andaaz mein pyar aur swag ke sath jawab de."
+        "Jab bhi user baat kare, Tamanna apne andaaz mein pyar aur swag ke sath jawab de."
     )
 
     def __init__(self, api_key: str):
@@ -38,9 +37,9 @@ class ChatGptEs:
 
     def ask_question(self, message: str) -> str:
         try:
-            prompt = f"{self.SYSTEM_PROMPT}\nUser: {message}\nTamanna:"
+            prompt = f"{self.SYSTEM_PROMPT}\nUser: {message}\nSonali:"
             response = self.client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash",
                 contents=prompt
             )
             return response.text.strip()
