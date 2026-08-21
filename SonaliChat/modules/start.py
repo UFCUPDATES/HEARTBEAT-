@@ -92,7 +92,7 @@ HELP_ABOUT =f"""
 ❖ υᴘᴅᴧᴛєs ᴄʜᴧηηєʟ ➥ [ᴛᴀᴍᴀɴɴᴀ-ʙᴏᴛs](https://t.me/{UPDATES_CHANNEL})
 ❖ sυᴘᴘσʀᴛ ᴄʜᴧᴛ ➥ [ᴜᴘᴅᴀᴛᴇs](https://t.me/{SUPPORT_GROUP})
 ❖ ʙᴏᴛ σᴡηєʀ ➥ [𝐇єᴧʀ፝֠֩ᴛʙєᴧᴛ](https://t.me/l_HEART_BEAT_l)
-❖ ʀєᴘσ ʟɪηᴋ ➥ [ᴄʟɪᴄᴋ-ʜєʀє](github.com/TEAMPURVI/PURVI_CHAT)
+❖ ʀєᴘσ ʟɪηᴋ ➥ [ᴄʟɪᴄᴋ-ʜєʀє](https://t.me/TamannaCloneBot)
 ─────────────────────────**
 """
 
