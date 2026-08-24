@@ -26,7 +26,7 @@ FSUB = getenv("FSUB", True) # Promote Bot Admin on Your Channel (Fsub Channel Id
 
 OWNER_ID = int(getenv("OWNER_ID", None))
 OWNER = 8195333063
-LOGGER_GROUP_ID = -1003940385771 # Bot Events Logs
+LOGGER_GROUP_ID = -1002467328512 # Bot Events Logs
 
 SUPPORT_GROUP = os.environ.get("SUPPORT_GROUP", "AccessStores")
 UPDATES_CHANNEL = os.environ.get("UPDATES_CHANNEL", "AccessStores")
