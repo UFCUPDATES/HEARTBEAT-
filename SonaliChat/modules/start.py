@@ -12,7 +12,7 @@ from pyrogram.types import (
     InlineKeyboardButton,
     Message,
 )
-from pyrogram.enums import ChatType, ButtonStyle  # 🔥 PYROFORK SE NATIVE BUTTON STYLE IMPORTED
+from pyrogram.enums import ChatType
 
 from config import (
     STICKER,
@@ -27,21 +27,38 @@ from config import (
 from SonaliChat import app
 from SonaliChat.database import add_user, add_chat, get_fsub, chatsdb
 
+# ==========================================
+# 🔥 CRASH-PROOF COLOR BUTTON SETUP
+# ==========================================
+# हमने इसे खुद डिक्लेयर किया है ताकि ImportError कभी न आए!
+class ButtonStyle:
+    PRIMARY = 1   # Blue
+    SUCCESS = 2   # Green
+    DANGER = 3    # Red
+    SECONDARY = 4 # Grey
 
-# ==========================================
-# 🔥 PYROFORK DIRECT BUTTON MAKER
-# ==========================================
 def make_button(text, url=None, callback_data=None, style=ButtonStyle.PRIMARY):
     """
-    Pyrofork के लिए डायरेक्ट style पास करने वाला फंक्शन (कलर बटन्स के लिए)
+    स्मार्ट बटन मेकर: अगर Pyrofork सही से लोड हुआ तो कलर बटन बनाएगा,
+    वरना बिना क्रैश हुए नॉर्मल बटन दे देगा।
     """
-    if url:
-        return InlineKeyboardButton(text=text, url=url, style=style)
-    elif callback_data:
-        return InlineKeyboardButton(text=text, callback_data=callback_data, style=style)
-    else:
-        return InlineKeyboardButton(text=text, style=style)
+    try:
+        if url:
+            return InlineKeyboardButton(text=text, url=url, style=style)
+        elif callback_data:
+            return InlineKeyboardButton(text=text, callback_data=callback_data, style=style)
+        else:
+            return InlineKeyboardButton(text=text, style=style)
+    except TypeError:
+        # अगर Heroku ने पुराना Pyrogram लोड किया, तो यह फॉलबैक काम करेगा
+        if url:
+            return InlineKeyboardButton(text=text, url=url)
+        elif callback_data:
+            return InlineKeyboardButton(text=text, callback_data=callback_data)
+        else:
+            return InlineKeyboardButton(text=text)
 
+# ==========================================
 
 def get_stbutton(bot_username: str = ""):
     username = bot_username or (app.me.username if app.me else "bot")
