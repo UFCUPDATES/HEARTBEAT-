@@ -12,7 +12,7 @@ from pyrogram.types import (
     InlineKeyboardButton,
     Message,
 )
-from pyrogram.enums import ChatType
+from pyrogram.enums import ChatType, ButtonStyle  # 🔥 PYROFORK SE NATIVE BUTTON STYLE IMPORTED
 
 from config import (
     STICKER,
@@ -27,34 +27,20 @@ from config import (
 from SonaliChat import app
 from SonaliChat.database import add_user, add_chat, get_fsub, chatsdb
 
-# ==========================================
-# 🔥 COLOR BUTTON STYLE SETUP (Kurigram Compatible)
-# ==========================================
-try:
-    from pyrogram.enums import ButtonStyle
-except ImportError:
-    class ButtonStyle:
-        PRIMARY = 1   # Blue
-        SUCCESS = 2   # Green
-        DANGER = 3    # Red
-        SECONDARY = 4 # Grey
 
 # ==========================================
-# 🔥 ADVANCED BUTTON MAKER (WITH COLOR SUPPORT)
+# 🔥 PYROFORK DIRECT BUTTON MAKER
 # ==========================================
 def make_button(text, url=None, callback_data=None, style=ButtonStyle.PRIMARY):
+    """
+    Pyrofork के लिए डायरेक्ट style पास करने वाला फंक्शन (कलर बटन्स के लिए)
+    """
     if url:
-        btn = InlineKeyboardButton(text=text, url=url)
+        return InlineKeyboardButton(text=text, url=url, style=style)
     elif callback_data:
-        btn = InlineKeyboardButton(text=text, callback_data=callback_data)
+        return InlineKeyboardButton(text=text, callback_data=callback_data, style=style)
     else:
-        btn = InlineKeyboardButton(text=text)
-        
-    # Injecting Color Style Safely
-    if style:
-        setattr(btn, "style", style)
-        
-    return btn
+        return InlineKeyboardButton(text=text, style=style)
 
 
 def get_stbutton(bot_username: str = ""):
