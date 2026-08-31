@@ -27,19 +27,34 @@ from config import (
 from SonaliChat import app
 from SonaliChat.database import add_user, add_chat, get_fsub, chatsdb
 
+# ==========================================
+# 🔥 COLOR BUTTON STYLE SETUP (Kurigram Compatible)
+# ==========================================
+try:
+    from pyrogram.enums import ButtonStyle
+except ImportError:
+    class ButtonStyle:
+        PRIMARY = 1   # Blue
+        SUCCESS = 2   # Green
+        DANGER = 3    # Red
+        SECONDARY = 4 # Grey
 
-class ButtonStyle:
-    PRIMARY = "PRIMARY"
-    DANGER = "DANGER"
-    SUCCESS = "SUCCESS"
-
-
+# ==========================================
+# 🔥 ADVANCED BUTTON MAKER (WITH COLOR SUPPORT)
+# ==========================================
 def make_button(text, url=None, callback_data=None, style=ButtonStyle.PRIMARY):
     if url:
-        return InlineKeyboardButton(text=text, url=url)
-    if callback_data:
-        return InlineKeyboardButton(text=text, callback_data=callback_data)
-    return InlineKeyboardButton(text=text)
+        btn = InlineKeyboardButton(text=text, url=url)
+    elif callback_data:
+        btn = InlineKeyboardButton(text=text, callback_data=callback_data)
+    else:
+        btn = InlineKeyboardButton(text=text)
+        
+    # Injecting Color Style Safely
+    if style:
+        setattr(btn, "style", style)
+        
+    return btn
 
 
 def get_stbutton(bot_username: str = ""):
