@@ -9,7 +9,7 @@
 import random
 import requests
 
-MISTRAL_API_KEY = "4Z7JRFy4F1nmLS80ouMlsmvOXera2FV0"
+MISTRAL_API_KEY = "Zh7ihiQg7dxe796BIBZ1qGcG9srelQBH"
 MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
 MODEL = "mistral-small-latest"
 
