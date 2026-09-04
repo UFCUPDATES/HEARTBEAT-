@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-MISTRAL_API_KEY = os.getenv("Zh7ihiQg7dxe796BIBZ1qGcG9srelQBH")
+MISTRAL_API_KEY = os.getenv("ig2D6ViPML4Dhjsfilc8iJb6syCKmBaO")
 MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
 MODEL = "mistral-small-latest"
 
