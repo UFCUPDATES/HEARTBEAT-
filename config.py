@@ -18,7 +18,7 @@ BOT_TOKEN = getenv("BOT_TOKEN", None)
 OWNER_ID = int(getenv("OWNER_ID", None))
 MONGO_URL = getenv("MONGO_URL", None)
 
-API_KEY = getenv("API_KEY", "AQ.Ab8RN6Ll7tRqtUPOBIp_sYRO-EsfdZrOABQsbN1RcTwUuGT7Mg")
+API_KEY = getenv("API_KEY", "AQ.Ab8RN6LrqkKM3bMbrEdf1uX7T1oz3Q5GPTgdg_NyTTSzt1Tuog")
 # Gen A  Fresh Api Key ( https://aistudio.google.com/app/apikey )
 
 AUTH_CHANNEL = int(getenv("AUTH_CHANNEL", None)) # Fsub Channel Id
