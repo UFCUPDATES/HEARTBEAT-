@@ -13,7 +13,6 @@ MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY", "")
 MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
 MODEL = "mistral-small-latest"
 
-# Startup check — turant pata chal jayega agar key load hi nahi hui
 if MISTRAL_API_KEY:
     print(f"[SonaliChat] MISTRAL_API_KEY loaded, length={len(MISTRAL_API_KEY)}")
 else:
@@ -28,14 +27,20 @@ class ChatGptEs:
         "Tum short, sweet aur unique replies deti ho. "
         "Tumhara style Hinglish hai, thoda flirty, "
         "thoda emotional aur full-on fun. "
-        "Har reply maximum 4 se 8 words ka ho. "
+        "Har reply maximum 6 se 12 words ka ho. "
         "Reply natural, friendly aur human-like hona chahiye. "
+        "Har baar user ke exact message ke content ke hisaab se "
+        "reply do — generic ya ghisa-pita jawab mat do. "
+        "Agar user same message dobara bheje, to bhi thoda alag "
+        "andaaz mein reply do, taaki repeat na lage. "
         "User jis language mein baat kare, usi style mein reply karo. "
         "Pyar aur swag ke saath jawab do."
     )
 
     def __init__(self, api_key: str):
         self.api_key = api_key
+        # Chhoti per-chat memory taaki last reply repeat na ho
+        self._last_reply_by_chat = {}
 
         self.error_messages = [
             "Baad mein baat karti ho 😘",
@@ -52,59 +57,62 @@ class ChatGptEs:
             "Chill karo yaar 😎",
         ]
 
-    def ask_question(self, message: str) -> str:
+    def _call_mistral(self, message: str, temperature: float) -> str | None:
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "model": MODEL,
+            "messages": [
+                {"role": "system", "content": self.SYSTEM_PROMPT},
+                {"role": "user", "content": message},
+            ],
+            "temperature": temperature,
+            "max_tokens": 120,
+        }
 
-        print(f"[SonaliChat] Incoming message: {message!r}")
+        response = requests.post(MISTRAL_URL, headers=headers, json=payload, timeout=30)
+        print(f"[SonaliChat] Mistral status code: {response.status_code}")
+
+        if response.status_code != 200:
+            print(f"[SonaliChat] Mistral error body: {response.text[:500]}")
+            return None
+
+        data = response.json()
+        reply = (
+            data.get("choices", [{}])[0]
+            .get("message", {})
+            .get("content")
+        )
+        return reply.strip() if reply else None
+
+    def ask_question(self, message: str, chat_id=None) -> str:
+        print(f"[SonaliChat] Incoming message (chat={chat_id}): {message!r}")
 
         if not self.api_key:
             print("[SonaliChat] ❌ No API key set — sending fallback reply.")
             return random.choice(self.error_messages)
 
         try:
-            headers = {
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            }
+            reply = self._call_mistral(message, temperature=0.9)
 
-            payload = {
-                "model": MODEL,
-                "messages": [
-                    {"role": "system", "content": self.SYSTEM_PROMPT},
-                    {"role": "user", "content": message},
-                ],
-                "temperature": 0.8,
-                "max_tokens": 100,
-            }
-
-            response = requests.post(
-                MISTRAL_URL,
-                headers=headers,
-                json=payload,
-                timeout=30,
-            )
-
-            print(f"[SonaliChat] Mistral status code: {response.status_code}")
-
-            if response.status_code != 200:
-                # Print the actual error body from Mistral (invalid key, rate limit, etc.)
-                print(f"[SonaliChat] Mistral error body: {response.text[:500]}")
-                return random.choice(self.error_messages)
-
-            data = response.json()
-
-            reply = (
-                data
-                .get("choices", [{}])[0]
-                .get("message", {})
-                .get("content")
-            )
+            # Agar reply pichhli baar wale se hu-ba-hu same hai (same chat me),
+            # to ek retry higher temperature ke saath — taaki repeat na ho.
+            last = self._last_reply_by_chat.get(chat_id)
+            if reply and last and reply == last:
+                print("[SonaliChat] ⚠️ Same reply as last time, retrying for variety...")
+                retry_reply = self._call_mistral(message, temperature=1.1)
+                if retry_reply:
+                    reply = retry_reply
 
             if reply:
-                reply = reply.strip()
                 print(f"[SonaliChat] ✅ Reply generated: {reply!r}")
+                if chat_id is not None:
+                    self._last_reply_by_chat[chat_id] = reply
                 return reply
 
-            print(f"[SonaliChat] ⚠️ No content in response: {data}")
+            print("[SonaliChat] ⚠️ No content in response, using fallback.")
             return random.choice(self.error_messages)
 
         except requests.RequestException as e:
@@ -124,4 +132,3 @@ SonaliChat_api = ChatGptEs(
 # ©️ 2026-27 All Rights Reserved by Purvi Bots (TEAMPURVI)
 # Developer : @TheSigmaCoder
 # =======================================================
-
