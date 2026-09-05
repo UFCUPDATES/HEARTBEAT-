@@ -9,6 +9,7 @@
 from pyrogram import filters
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, ChatMemberUpdated
 from pyrogram.enums import ChatAction, ChatMemberStatus
+from pyrogram.errors import RPCError
 from SonaliChat import app
 from SonaliChat.database import (
     is_SonaliChat_enabled,
@@ -43,15 +44,38 @@ async def SonaliChat(_, message: Message):
     if not await is_SonaliChat_enabled(chat_id):
         return
 
-    await app.send_chat_action(chat_id, ChatAction.TYPING)
-    reply = SonaliChat_api.ask_question(message.text)
-    await message.reply_text(reply or "❖ ᴄʜᴀᴛʙᴏᴛ ᴇʀʀᴏʀ. ᴄᴏɴᴛᴀᴄᴛ @Purvi_Updates.")
+    try:
+        await app.send_chat_action(chat_id, ChatAction.TYPING)
+    except RPCError as e:
+        print(f"[SonaliChat] send_chat_action failed: {e}")
+
+    reply = SonaliChat_api.ask_question(message.text, chat_id=chat_id)
+    print(f"[SonaliChat] Attempting to send reply to chat {chat_id}: {reply!r}")
+
+    try:
+        await message.reply_text(reply or "❖ ᴄʜᴀᴛʙᴏᴛ ᴇʀʀᴏʀ. ᴄᴏɴᴛᴀᴄᴛ @Purvi_Updates.")
+        print(f"[SonaliChat] ✅ Reply sent successfully to chat {chat_id}")
+    except RPCError as e:
+        print(f"[SonaliChat] ❌ Failed to send reply in chat {chat_id}: {e}")
+
 
 @app.on_message(filters.private & filters.text & ~filters.bot & ~filters.regex(r"^[/!]"))
 async def SonaliChat_pm(_, message: Message):
-    await app.send_chat_action(message.chat.id, ChatAction.TYPING)
-    reply = SonaliChat_api.ask_question(message.text)
-    await message.reply_text(reply or "❖ ᴄʜᴀᴛʙᴏᴛ ᴇʀʀᴏʀ. ᴄᴏɴᴛᴀᴄᴛ @Purvi_Updates.")
+    chat_id = message.chat.id
+
+    try:
+        await app.send_chat_action(chat_id, ChatAction.TYPING)
+    except RPCError as e:
+        print(f"[SonaliChat] send_chat_action failed (pm): {e}")
+
+    reply = SonaliChat_api.ask_question(message.text, chat_id=chat_id)
+    print(f"[SonaliChat] Attempting to send PM reply to chat {chat_id}: {reply!r}")
+
+    try:
+        await message.reply_text(reply or "❖ ᴄʜᴀᴛʙᴏᴛ ᴇʀʀᴏʀ. ᴄᴏɴᴛᴀᴄᴛ @Purvi_Updates.")
+        print(f"[SonaliChat] ✅ PM reply sent successfully to chat {chat_id}")
+    except RPCError as e:
+        print(f"[SonaliChat] ❌ Failed to send PM reply in chat {chat_id}: {e}")
 
 
 @app.on_message(filters.command("chatbot") & filters.group & ~filters.bot)
