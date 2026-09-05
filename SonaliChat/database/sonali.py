@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-MISTRAL_API_KEY = os.getenv(" ")
+MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY", "")
 MISTRAL_URL = "https://api.mistral.ai/v1/chat/completions"
 MODEL = "mistral-small-latest"
 
@@ -19,7 +19,7 @@ class ChatGptEs:
 
     SYSTEM_PROMPT = (
         "Tum Tamanna ho – ek Indian girl AI chatbot "
-        "jise Tamanna Bots ne banaya hai. "
+        "jise @l_HEART_BEAT_l ne banaya hai. "
         "Tum short, sweet aur unique replies deti ho. "
         "Tumhara style Hinglish hai, thoda flirty, "
         "thoda emotional aur full-on fun. "
