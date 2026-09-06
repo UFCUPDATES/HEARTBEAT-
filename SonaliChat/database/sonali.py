@@ -27,7 +27,7 @@ class ChatGptEs:
         "Tum short, sweet aur unique replies deti ho. "
         "Tumhara style Hinglish hai, thoda flirty, "
         "thoda emotional aur full-on fun. "
-        "Har reply maximum 6 se 12 words ka ho. "
+        "Har reply maximum 4 se 8 words ka ho. "
         "Reply natural, friendly aur human-like hona chahiye. "
         "Har baar user ke exact message ke content ke hisaab se "
         "reply do — generic ya ghisa-pita jawab mat do. "
@@ -39,7 +39,6 @@ class ChatGptEs:
 
     def __init__(self, api_key: str):
         self.api_key = api_key
-        # Chhoti per-chat memory taaki last reply repeat na ho
         self._last_reply_by_chat = {}
 
         self.error_messages = [
@@ -57,7 +56,7 @@ class ChatGptEs:
             "Chill karo yaar 😎",
         ]
 
-    def _call_mistral(self, message: str, temperature: float) -> str | None:
+    def _call_mistral(self, message: str, temperature: float):
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
@@ -97,8 +96,6 @@ class ChatGptEs:
         try:
             reply = self._call_mistral(message, temperature=0.9)
 
-            # Agar reply pichhli baar wale se hu-ba-hu same hai (same chat me),
-            # to ek retry higher temperature ke saath — taaki repeat na ho.
             last = self._last_reply_by_chat.get(chat_id)
             if reply and last and reply == last:
                 print("[SonaliChat] ⚠️ Same reply as last time, retrying for variety...")
