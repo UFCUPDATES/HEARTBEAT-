@@ -5,6 +5,7 @@
 import os
 import time
 import random
+import traceback
 import requests
 from dotenv import load_dotenv
 
@@ -12,10 +13,13 @@ load_dotenv()
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
+
+print("[SonaliChat] sonali.py VERSION = v4-groq-debug")
 
 if GROQ_API_KEY:
-    print(f"[SonaliChat] GROQ_API_KEY loaded, length={len(GROQ_API_KEY)}")
+    masked = GROQ_API_KEY[:4] + "..." + GROQ_API_KEY[-4:] if len(GROQ_API_KEY) > 8 else "***"
+    print(f"[SonaliChat] GROQ_API_KEY loaded, length={len(GROQ_API_KEY)}, key={masked}")
 else:
     print("[SonaliChat] WARNING: GROQ_API_KEY is EMPTY at startup!")
 
@@ -24,11 +28,11 @@ class ChatGptEs:
 
     SYSTEM_PROMPT = (
         "Tum Tamanna ho – ek Indian girl AI chatbot "
-        "jise @l_HEART_BEAT_l ne banaya hai. "
+        "jise Tamanna Bots ne banaya hai. "
         "Tum short, sweet aur unique replies deti ho. "
         "Tumhara style Hinglish hai, thoda flirty, "
         "thoda emotional aur full-on fun. "
-        "Har reply maximum 4 se 8 words ka ho. "
+        "Har reply maximum 6 se 12 words ka ho. "
         "Reply natural, friendly aur human-like hona chahiye. "
         "Har baar user ke exact message ke content ke hisaab se "
         "reply do — generic ya ghisa-pita jawab mat do. "
@@ -115,6 +119,7 @@ class ChatGptEs:
 
             except Exception as e:
                 print(f"[SonaliChat] ❌ Unexpected error: {e}")
+                traceback.print_exc()
                 return random.choice(self.error_messages)
 
         return random.choice(self.error_messages)
